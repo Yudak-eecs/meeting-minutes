@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>會議記錄小幫手｜免 API Key 美化 Word 產生器</title>
+    <script type="module" crossorigin src="./assets/index-C5b-nmfy.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BjWKst_h.css">
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link visually-hidden">跳至主要操作區</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <div>
+          <h1>📝 會議記錄小幫手</h1>
+          <p class="subtitle">
+            免申請 API Key、免裝軟體，搭配 <strong>Google AI Pro（Gemini 網頁版）</strong>，三步驟產出微軟正黑體美化 Word 會議記錄。
+          </p>
+        </div>
+        <span class="badge-pro">全程瀏覽器本機處理・不經第三方伺服器</span>
+      </div>
+    </header>
+
+    <main id="main-content" class="container main-stack" tabindex="-1">
+      <!-- 步驟 1 -->
+      <section class="card" aria-labelledby="step1-title">
+        <div class="step-header">
+          <span class="step-pill" aria-hidden="true">步驟 1</span>
+          <h2 id="step1-title">準備輕量音檔與會議資訊</h2>
+        </div>
+
+        <div
+          id="drop-zone"
+          class="drop-zone"
+          role="region"
+          aria-label="選擇或拖曳會議影片或錄音檔"
+        >
+          <input
+            id="media-input"
+            type="file"
+            accept=".mp4,.mov,.mkv,.webm,.avi,.m4v,.m4a,.mp3,.wav,.aac,.ogg,.flac,video/*,audio/*"
+            class="visually-hidden"
+          />
+          <label for="media-input" class="drop-zone-label">
+            <span class="drop-icon" aria-hidden="true">🎬</span>
+            <span class="drop-title">點此選擇影片／錄音檔，或直接把檔案拖曳到這裡</span>
+            <span class="drop-hint">
+              支援 .mp4、.mov、.mkv、.webm、.m4a、.mp3、.wav（大影片會自動在瀏覽器抽出輕量音軌，解鎖 Gemini Pro 3 小時音訊額度）
+            </span>
+          </label>
+        </div>
+
+        <div id="audio-status-box" class="status-box" hidden>
+          <div class="status-row">
+            <span id="audio-status-text" role="status" aria-live="polite"></span>
+            <button id="re-download-audio-btn" type="button" class="btn btn-secondary" hidden>
+              📥 重新下載輕量音檔
+            </button>
+          </div>
+          <progress id="audio-progress" max="100" value="0" hidden></progress>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="topic-input">會議主題</label>
+            <input
+              id="topic-input"
+              type="text"
+              placeholder="例如：智多星專案週會（選檔後會嘗試自動帶入）"
+            />
+          </div>
+          <div class="field">
+            <label for="date-input">會議日期</label>
+            <input id="date-input" type="date" />
+          </div>
+        </div>
+
+        <details class="settings-accordion">
+          <summary>⚙️ 常用詞庫與專屬 Gem 設定（改一次就會自動記住）</summary>
+          <div class="settings-body">
+            <div class="field">
+              <label for="glossary-input">常用人名／公司名／專有名詞（一行一個，或用頓號「、」隔開）</label>
+              <textarea
+                id="glossary-input"
+                rows="3"
+                placeholder="例如：王小明、陳經理、智多星"
+              ></textarea>
+            </div>
+
+            <div class="field">
+              <label for="gem-url-input">專屬 Gemini Gem 網址（選填；填入後會直接開啟你的專屬 Gem）</label>
+              <div class="inline-actions">
+                <input
+                  id="gem-url-input"
+                  type="url"
+                  placeholder="https://gemini.google.com/gem/..."
+                />
+                <span class="copy-wrap">
+                  <button
+                    type="button"
+                    class="btn btn-secondary copy-btn"
+                    command="--copy"
+                    commandfor="gem-instructions-source"
+                  >
+                    📋 複製 Gem 系統指令
+                  </button>
+                  <span class="copy-tip" role="status"></span>
+                </span>
+              </div>
+              <pre id="gem-instructions-source" class="visually-hidden"></pre>
+            </div>
+
+            <div class="settings-footer">
+              <span id="settings-saved-msg" class="muted-note" role="status" aria-live="polite"></span>
+            </div>
+          </div>
+        </details>
+
+        <div class="prompt-preview-wrap">
+          <label for="prompt-output">將傳給 Gemini 的會議提示詞（已自動套用主題、日期與詞庫）</label>
+          <textarea id="prompt-output" rows="4" readonly></textarea>
+        </div>
+
+        <div class="cta-row">
+          <span class="copy-wrap">
+            <button
+              type="button"
+              class="btn btn-primary copy-btn"
+              command="--copy"
+              commandfor="prompt-output"
+            >
+              📋 複製會議提示詞
+            </button>
+            <span class="copy-tip" role="status"></span>
+          </span>
+
+          <a
+            id="open-gemini-link"
+            class="btn btn-accent-outline"
+            href="https://gemini.google.com/app"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            🚀 開啟 Gemini 網頁版
+          </a>
+        </div>
+      </section>
+
+      <!-- 步驟 2 -->
+      <section class="card card-compact" aria-labelledby="step2-title">
+        <div class="step-header">
+          <span class="step-pill" aria-hidden="true">步驟 2</span>
+          <h2 id="step2-title">交給 Gemini 整理</h2>
+        </div>
+        <ol class="step2-list">
+          <li>在剛才開啟的 <strong>Gemini 網頁版</strong> 點選「＋ 上傳檔案」，放入剛剛轉出的<strong>輕量音檔</strong>（或原本的錄音檔）。</li>
+          <li>按 <code>Ctrl + V</code>（Mac 為 <code>⌘ + V</code>）貼上提示詞並送出，等 Gemini 回覆完成後點下方的 <strong>複製回覆</strong> 圖示。</li>
+        </ol>
+      </section>
+
+      <!-- 步驟 3 -->
+      <section class="card" aria-labelledby="step3-title">
+        <div class="step-header">
+          <span class="step-pill" aria-hidden="true">步驟 3</span>
+          <h2 id="step3-title">貼回結果 → 即時預覽 → 下載美化 Word</h2>
+        </div>
+
+        <div class="toolbar-row">
+          <button id="paste-reply-btn" type="button" class="btn btn-secondary">
+            📋 一鍵貼上 Gemini 回覆
+          </button>
+          <button id="clear-reply-btn" type="button" class="btn btn-ghost">
+            🗑️ 清除內容
+          </button>
+          <span id="paste-status" class="muted-note" role="status" aria-live="polite"></span>
+        </div>
+
+        <div class="field">
+          <label for="reply-input">Gemini 回覆內容（貼上後會自動整理成下方預覽與 Word 格式）</label>
+          <textarea
+            id="reply-input"
+            rows="7"
+            placeholder="把 Gemini 網頁版產生的會議記錄貼在這裡..."
+          ></textarea>
+        </div>
+
+        <div class="preview-card" aria-labelledby="preview-heading">
+          <div class="preview-bar">
+            <h3 id="preview-heading">即時版面預覽</h3>
+            <button id="download-docx-btn" type="button" class="btn btn-primary" disabled>
+              📥 下載美化 Word 會議記錄 (.docx)
+            </button>
+          </div>
+          <div id="docx-status" class="muted-note" role="status" aria-live="polite"></div>
+          <div id="preview-area" class="preview-area"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer container">
+      <p>
+        所有音訊轉換、詞庫儲存與 Word 產生皆在你的瀏覽器本機執行，不會將公司會議檔案上傳至任何第三方伺服器。
+      </p>
+    </footer>
+
+  </body>
+</html>
